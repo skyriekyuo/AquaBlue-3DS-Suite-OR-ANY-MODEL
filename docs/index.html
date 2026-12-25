@@ -1,1 +1,22 @@
-﻿<!doctype html><html><body style='background:#1A0933;color:#FFE8A3;font-family:sans-serif;text-align:center;padding:40px'><h1>Nintendo 3DS Sunset & Aqua Blue Suite</h1><p>256 GB FAT32 Automation, Custom Boot Splashes, 1:1 GBA Borders & GodMode9 Failsafes</p><img src='../assets/showcase_collage.png' style='max-width:90%;border:2px solid #FF9E00;border-radius:12px'/></body></html>
+﻿<!doctype html><html><head><meta charset="utf-8"><title>3DS Sunset & Aqua Blue Suite</title>
+<style>
+body{margin:0;background:radial-gradient(circle at top,#2B1055,#0D061A);color:#FFE8A3;font-family:system-ui,sans-serif;text-align:center;padding:32px}
+.card{max-width:760px;margin:0 auto;background:rgba(20,10,40,.85);border:2px solid #FF9E00;border-radius:18px;padding:28px;box-shadow:0 0 40px rgba(255,107,53,.3)}
+.scr{margin:14px auto;border:3px solid #FF9E00;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:monospace;transition:.3s}
+#top{width:400px;height:240px;background:linear-gradient(180deg,#2B1055,#FF6B35)}
+#bot{width:320px;height:240px;background:#1A0933}
+button{background:#FF6B35;color:#1A0933;border:none;padding:10px 18px;margin:6px;border-radius:8px;font-weight:700;cursor:pointer}
+button.aqua{background:#00D4E8;color:#08141A}
+</style></head><body><div class="card">
+<h1>Nintendo 3DS (CTR-001 & All 3DS/2DS) Suite</h1>
+<p>256 GB FAT32 Automation • Custom Boot Splashes • 1:1 GBA Borders • GodMode9 Failsafes</p>
+<div><button onclick="setMode('sun')">Sunset Edition</button><button class="aqua" onclick="setMode('aqua')">Aqua Blue CTR-001</button></div>
+<div id="top" class="scr"><strong>NINTENDO 3DS // SUNSET CTR-001</strong><span>LUMA3DS + BOOT9STRAP</span></div>
+<div id="bot" class="scr"><strong>SELECT: LUMA | START: GM9</strong><span>256 GB ENDGAME BUILD</span></div>
+</div><script>
+function setMode(m){
+  const t=document.getElementById('top'),b=document.getElementById('bot');
+  if(m==='aqua'){t.style.background='linear-gradient(180deg,#08141A,#008B9E)';t.style.borderColor='#00D4E8';b.style.background='#08141A';b.style.borderColor='#00D4E8';t.innerHTML='<strong>NINTENDO 3DS // AQUA BLUE</strong><span>CTR-001 // LUMA B9S</span>';}
+  else{t.style.background='linear-gradient(180deg,#2B1055,#FF6B35)';t.style.borderColor='#FF9E00';b.style.background='#1A0933';b.style.borderColor='#FF9E00';t.innerHTML='<strong>NINTENDO 3DS // SUNSET CTR-001</strong><span>LUMA3DS + BOOT9STRAP</span>';}
+}
+</script></body></html>
