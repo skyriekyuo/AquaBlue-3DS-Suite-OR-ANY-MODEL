@@ -1,0 +1,5 @@
+cp -w 0:/gm9/vault/Themes 0:/Themes
+cp -w 0:/gm9/vault/Badges 0:/Badges
+cp -w 0:/gm9/vault/splash.bin 0:/luma/splash.bin
+cp -w 0:/gm9/vault/splashbottom.bin 0:/luma/splashbottom.bin
+echo "Vault restored to SD root."
