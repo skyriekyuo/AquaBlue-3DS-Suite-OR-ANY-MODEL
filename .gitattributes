@@ -4,3 +4,4 @@
 *.nsp filter=lfs diff=lfs merge=lfs -text
 *.nsz filter=lfs diff=lfs merge=lfs -text
 *.iso filter=lfs diff=lfs merge=lfs -text
+*.cso filter=lfs diff=lfs merge=lfs -text
