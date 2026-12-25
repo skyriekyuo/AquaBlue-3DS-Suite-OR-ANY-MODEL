@@ -23,4 +23,3 @@ Built and tested on an **Aqua Blue Old Nintendo 3DS (CTR-001)**, and works ident
 ## Disclaimer
 Contains zero copyrighted ROMs, BIOS files, keys, or commercial assets.
 
-- **[Support on Ko-fi (https://ko-fi.com/YOUR_KOFI_HANDLE)](https://ko-fi.com/YOUR_KOFI_HANDLE)**
