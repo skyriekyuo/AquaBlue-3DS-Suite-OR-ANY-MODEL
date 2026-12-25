@@ -3,3 +3,4 @@
 - **New Models (KTR-001, RED-001, JAN-001):** Enable Clock + L2 Cache in Rosalina (L+Down+SELECT), map C-Stick & ZL/ZR in Rehid, and run PS1 (PCSX ReARMed) + N3DS-exclusive titles.
 
 
+
