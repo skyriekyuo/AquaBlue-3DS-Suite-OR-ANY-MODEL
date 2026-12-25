@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-![Nintendo 3DS Sunset Showcase](assets/showcase_collage.png)
+![Nintendo 3DS Sunset Showcase](assets/sunset_banner.gif)
 
 # Nintendo 3DS (CTR-001 & All 3DS/2DS Models) - 256 GB Sunset Suite
 
