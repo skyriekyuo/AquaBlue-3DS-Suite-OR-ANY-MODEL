@@ -1,0 +1,5 @@
+mkdir "0:/vault"
+cp -w "0:/3ds/Checkpoint/saves" "0:/vault/3ds_saves"
+cp -w "0:/roms/nds/saves" "0:/vault/nds_saves"
+cp -w "0:/luma/titles" "0:/vault/titles"
+echo "Vault synced!"
