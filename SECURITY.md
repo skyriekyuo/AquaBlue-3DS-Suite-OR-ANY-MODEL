@@ -1,7 +1,4 @@
-﻿# Security & Anti-Piracy Compliance Policy
+﻿# Security Policy
 
-## Zero Copyrighted Material
-This repository provides only original open-source automation scripts, directory builders, and procedurally generated artwork.
-- **No ROMs, ISOs, or Game Packages:** Zero `.cia`, `.nsp`, `.xci`, `.iso`, `.vpk`, or cartridge dumps are hosted or linked here.
-- **No BIOS or Cryptographic Keys:** Zero console firmware dumps, `prod.keys`, `title.keys`, or `OTP.bin` files are included.
-- **Automated Pre-Push Enforcement:** Commits are screened locally before pushing.
+## Reporting a Vulnerability
+If you discover a bug or security issue in any script in this repository, please open a Security Advisory or GitHub Issue. Do not commit personal IP addresses, device passwords, or authentication tokens.
