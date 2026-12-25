@@ -7,3 +7,4 @@ We pledge to make participation in our community welcoming, respectful, and hara
 - Be helpful and welcoming to beginners setting up their consoles.
 - Never share copyrighted binaries, ROMs, BIOS dumps, keys, or unauthorized download links.
 
+

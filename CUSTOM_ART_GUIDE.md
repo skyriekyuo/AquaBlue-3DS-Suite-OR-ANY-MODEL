@@ -5,3 +5,4 @@
 - **GBA Borders (SD:/3ds/open_agb_firm/border.bgr):** 400x240 rotated BGR888 with centered 240x160 cutout.
 - **Box Art (SD:/_nds/TWiLightMenu/boxart/):** 208x143 PNGs named ExactRomFilename.png.
 
+
