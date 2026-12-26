@@ -39,6 +39,7 @@ jobs:
       - name: Publish Release APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-os
-          name: SAGA-CT Ubuntu-iOS Spatial OS (Latest)
+          tag_name: v16.0
+          name: SAGA-CT Ubuntu-iOS Spatial OS (v16.0)
+          make_latest: true
           files: ubuntu-ios-os/Ubuntu-iOS.apk
