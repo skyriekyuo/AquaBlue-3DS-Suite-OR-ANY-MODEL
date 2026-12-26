@@ -24,3 +24,5 @@ A universal, self-contained mobile operating environment that transforms any **A
 1. Open your phone's web browser and go to the [Latest Releases Page](https://github.com/skyriekyuo/SAGA-CT-Ubuntu-iOS/releases/latest).
 2. Tap **`Ubuntu-iOS.apk`** to download and install it.
 3. Open **Android Settings â†’ Apps â†’ Default apps â†’ Home app** and select **Ubuntu iOS**.
+## TWiLight Menu++ Auto-Repair
+Run .\Repair-TWiLightMenu.ps1 -SdDrive D: to install Virtual Console emulators, GBARunner2, and enable SHOW_DIRECTORIES.
