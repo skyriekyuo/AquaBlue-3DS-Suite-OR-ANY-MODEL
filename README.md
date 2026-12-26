@@ -1,62 +1,26 @@
-﻿# AquaBlue-3DS-Suite-OR-ANY-MODEL
+﻿<div align="center">
 
-Open-source PowerShell automation, zero-data local console streaming, PC-speed SD/USB batch loading, and wireless OTA firmware updating maintained by **[skyriekyuo](https://github.com/skyriekyuo)**.
+![Nintendo 3DS Sunset Showcase](assets/sunset_banner.gif)
 
-- **Live Website & QR Code Hub:** [https://skyriekyuo.github.io/AquaBlue-3DS-Suite-OR-ANY-MODEL/](https://skyriekyuo.github.io/AquaBlue-3DS-Suite-OR-ANY-MODEL/)
-- **Verified Release Bundles & SHA-256 Checksums:** [https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL/releases/latest](https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL/releases/latest)
-- **Legal & DMCA Safe-Harbor Policy:** [DMCA_AND_LEGAL_NOTICE.md](DMCA_AND_LEGAL_NOTICE.md)
+# Nintendo 3DS (CTR-001 & All 3DS/2DS Models) - 256 GB Sunset Suite
 
-## Verified Scripts Included in This Repository
-- **`.\Build-NativeExes.ps1`** — Verified PowerShell automation script
-- **`.\Console-Toolkit.ps1`** — Verified PowerShell automation script
-- **`.\Fast-BatchLoader.ps1`** — Verified PowerShell automation script
-- **`.\Native-GitHubEngine.ps1`** — Verified PowerShell automation script
-- **`.\New-RepoScript.ps1`** — Verified PowerShell automation script
-- **`.\Omni-Hub.ps1`** — Verified PowerShell automation script
-- **`.\Send-3dsFbiZeroData.ps1`** — Verified PowerShell automation script
-- **`.\Setup-Device.ps1`** — Verified PowerShell automation script
-- **`.\Sync-ConsoleSaves.ps1`** — Verified PowerShell automation script
-- **`.\Update-AllConsoles.ps1`** — Verified PowerShell automation script
-- **`.\ZeroData-Universal-Streamer.ps1`** — Verified PowerShell automation script
+**All 3DS & 2DS Models** • **Tested on Aqua Blue CTR-001** • **PowerShell + Python** • **MIT License**
 
-## Step-by-Step Quick Start Guide
+[Luma3DS Guide](LUMA3DS_GUIDE.md) • [All 3DS/2DS Models Guide](ALL_MODELS_GUIDE.md) • [Custom Art Guide](CUSTOM_ART_GUIDE.md) • [Games Catalog](GAMES_CATALOG.md)
 
-### 1. One-Line Windows Installation
-```powershell
-irm https://raw.githubusercontent.com/skyriekyuo/MultiConsole-PowerShell-Suite/master/bootstrap.ps1 | iex
-```
+</div>
 
-### 2. Fast PC-Speed Batch Loading (`fastload` — ~30–100+ MB/s)
-1. Insert your console's microSD card or external USB drive into your Windows PC.
-2. Run `fastload` (or `fastload -Platform 3DS`, `Switch`, `Xbox`, `PlayStation`, `VitaPSP`, `RetroSD`, or `niche` for Dreamcast/Saturn/PS1 ODE/Flipper Zero).
-3. For Nintendo 3DS, `fastload` uses `custom-install` + **3DSBank** (bypassing the 300-title Home Menu cap)—run `custom-install-finalize` in the Homebrew Launcher afterward.
+---
 
-### 3. Zero-Data Local Wi-Fi Streaming (`stream` & `fbi3ds` — `0 MB` Cellular Data)
-1. Turn on Windows **Mobile hotspot** (set **Network band** to **2.4 GHz** for 3DS) and connect your console (`192.168.137.x`).
-2. Open **FBI -> Remote Install -> Receive URLs** on 3DS (keep lid open), **DBI -> Install from HTTP** on Switch, or **VitaShell** on Vita.
-3. Run `fbi3ds` or `stream` in PowerShell to stream SHA-256 deduplicated files without Admin rights.
+## Works on Every 3DS & 2DS Model
+Built and tested on an **Aqua Blue Old Nintendo 3DS (CTR-001)**, and works identically across **Old 3DS XL (SPR-001)**, **Old 2DS (FTR-001)**, **New 3DS (KTR-001)**, **New 3DS XL (RED-001)**, and **New 2DS XL (JAN-001)**.
 
-### 4. Wireless OTA Firmware & Homebrew Updates (`update`)
-1. Open **ftpd** on 3DS (`5000`), **DBI FTP** on Switch (`6000`), or **VitaShell FTP** on Vita (`1337`).
-2. Run `update` in PowerShell to pull the latest official CFW release and install it without overwriting games or saves.
+## Quick Start
+1. Format 256 GB SD card to **FAT32 (64 KB clusters)** and install Boot9Strap + Luma3DS + GodMode9 + FBI + Anemone3DS.
+2. Hold **SELECT+POWER**: Enable external FIRMs/modules, Enable game patching, and Splash.
+3. Run .\scripts\deploy_3ds.ps1 on Windows, add your own legal backups, install .cias in **FBI**, apply badges in **Anemone3DS**, and run sync_ctrnand_failsafe + ackup_sysnand in **GodMode9**.
 
-### 5. Complete Global Command Reference
-| Command | Function |
-| :--- | :--- |
-| `omni` | Launch the Master Control Center menu. |
-| `fastload` | Batch-install games at full PC SD/USB speed (~30–100+ MB/s). |
-| `stream` / `fbi3ds` | Stream deduplicated files over local Wi-Fi with `0 MB` mobile data. |
-| `update` / `tune` | Wirelessly update CFW (`update`) or stage overclock/resolution profiles (`tune`). |
-| `console` / `ps5` / `devices` / `alldevices` / `niche` | Target specific modern, retro, VR, FPGA, or ODE hardware. |
-| `setup` / `saves` / `newscript` / `clean` | Stage CFW, back up saves, scaffold new scripts, or clean duplicates. |
-| `heal` / `status` / `ghnative` | Self-heal repos, inspect CI runs, and query GitHub natively. |
-| `both` / `banish` | Start or pause background GitHub sync guardians. |
+## Disclaimer
+Contains zero copyrighted ROMs, BIOS files, keys, or commercial assets.
 
-### Per-Console Key & BIOS Prerequisites for `fastload`
-| Console | Required Console Keys / BIOS | How to Obtain on Device |
-| :--- | :--- | :--- |
-| **Nintendo 3DS / 2DS** | `boot9.bin` + `movable.sed` (or `essentials.exefs`) | Boot **GodMode9** (Hold Start+Power) -> Home -> Scripts -> GM9Megascript -> Dump Options -> **Dump boot9.bin & boot11.bin** + **Dump essentials.exefs**. |
-| **Nintendo Switch** | `prod.keys` (optional for XCI/NSZ conversion) | Boot **Hekate** -> Payloads -> **Lockpick_RCM** (saves to `SD:/switch/prod.keys`). Standard `.nsp` installs via DBI require no keys. |
-| **Xbox Series X\|S** | `ALL APPLICATION PACKAGES` (`S-1-15-2-1`) ACL | Applied automatically via `icacls` when running `fastload -Platform Xbox`. |
-| **PS5 / PS4 / Vita / PSP** | None required on PC | Uses `etaHEN`/`GoldHEN` (PS5/PS4) or `NoNpDrm`/`0syscall6` (Vita) directly. |
-| **PS1 / PS2 / Saturn / Dreamcast** | Console BIOS dumps (`scph*.bin`, `dc_boot.bin`, etc.) | Place your legally dumped BIOS files in `BIOS/` on your SD/USB drive. |
+- **[Support on Ko-fi (https://ko-fi.com/YOUR_KOFI_HANDLE)](https://ko-fi.com/YOUR_KOFI_HANDLE)**

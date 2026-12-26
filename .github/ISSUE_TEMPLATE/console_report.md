@@ -1,9 +1,7 @@
 ﻿---
-name: Console / Script Report
-about: Report a script issue or request support for a console
-title: '[Console/Script]: '
-labels: enhancement
+name: Console Report
+about: Report a model compatibility note or bug
 ---
-**Target Console / Device:**
-**Command Run (omni, astload, stream, update):**
-**Details:**
+**3DS/2DS Model (CTR-001, RED-001, etc.):**
+**Luma3DS Version:**
+**What happened:**

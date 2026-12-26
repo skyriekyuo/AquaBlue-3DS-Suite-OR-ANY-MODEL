@@ -1,1 +1,33 @@
-﻿<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>skyriekyuo // AquaBlue-3DS-Suite-OR-ANY-MODEL</title><style>body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;padding:2rem;max-width:780px;margin:auto}h1{color:#58a6ff}.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1.25rem;margin:1rem 0}a{color:#3fb950;text-decoration:none;font-weight:600}code{background:#0d1117;padding:2px 6px;border-radius:4px;border:1px solid #30363d;color:#79c0ff}ul{columns:2}</style></head><body><h1>AquaBlue-3DS-Suite-OR-ANY-MODEL</h1><p>Maintained by <a href='https://github.com/skyriekyuo'>skyriekyuo</a> &mdash; <a href='https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL'>Source</a> | <a href='https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL/releases/latest'>Verified Releases</a></p><div class='card'><strong>Verified Scripts</strong><ul><li><code>.\Build-NativeExes.ps1</code></li><li><code>.\Console-Toolkit.ps1</code></li><li><code>.\Fast-BatchLoader.ps1</code></li><li><code>.\Native-GitHubEngine.ps1</code></li><li><code>.\New-RepoScript.ps1</code></li><li><code>.\Omni-Hub.ps1</code></li><li><code>.\Send-3dsFbiZeroData.ps1</code></li><li><code>.\Setup-Device.ps1</code></li><li><code>.\Sync-ConsoleSaves.ps1</code></li><li><code>.\Update-AllConsoles.ps1</code></li><li><code>.\ZeroData-Universal-Streamer.ps1</code></li></ul></div><div class='card'><strong>One-Line Windows Setup</strong><br><br><code>irm https://raw.githubusercontent.com/skyriekyuo/MultiConsole-PowerShell-Suite/master/bootstrap.ps1 | iex</code></div></body></html>
+﻿<!doctype html><html><head><meta charset="utf-8"><title>3DS Sunset & Aqua Blue Suite + Splash Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;background:#0D061A;color:#FFE8A3;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.card{position:relative;z-index:1;max-width:780px;width:100%;background:rgba(18,8,36,.86);backdrop-filter:blur(10px);border:2px solid #FF9E00;border-radius:18px;padding:28px;text-align:center;box-shadow:0 0 50px rgba(255,107,53,.35)}
+.scr{margin:14px auto;border:3px solid #FF9E00;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:monospace;transition:.3s}
+#top{width:400px;height:240px;background:linear-gradient(180deg,#2B1055,#FF6B35)}#bot{width:320px;height:240px;background:#1A0933}
+button,.btn{display:inline-block;background:#FF6B35;color:#1A0933;border:none;padding:10px 18px;margin:6px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none}
+button.aqua,.btn.aqua{background:#00D4E8;color:#08141A}
+.tool{margin-top:18px;padding:16px;background:rgba(10,4,22,.75);border:1px dashed #FF9E00;border-radius:12px}
+</style></head><body><canvas id="bg"></canvas><div class="card">
+<h1>Nintendo 3DS (CTR-001 & All 3DS/2DS) Suite</h1>
+<p>256 GB FAT32 Automation • Custom Boot Splashes • 1:1 GBA Borders • GodMode9 Failsafes</p>
+<div><button onclick="setMode('sun')">Sunset Edition</button><button class="aqua" onclick="setMode('aqua')">Aqua Blue CTR-001</button></div>
+<div id="top" class="scr"><strong>NINTENDO 3DS // SUNSET CTR-001</strong><span>LUMA3DS + BOOT9STRAP</span></div>
+<div id="bot" class="scr"><strong>SELECT: LUMA | START: GM9</strong><span>256 GB ENDGAME BUILD</span></div>
+<div class="tool"><strong>Browser 3DS Splash Builder (No Python Needed)</strong><br><small>Upload any image to convert & download an exact 288,000-byte 270° rotated BGR888 <code>splash.bin</code>:</small><br><br>
+<input type="file" id="up" accept="image/*" style="color:#FFE8A3" /> <button onclick="makeSplash()">Convert & Download splash.bin</button></div>
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,158,0,.35)"><a class="btn" href="https://github.com/skyriekyuo/skyriekyuo/releases/latest/download/Console_Suite_Launcher.exe" style="background:#FF9E00">Download Desktop App (.exe)</a><a class="btn aqua" href="https://skyriekyuo.github.io/skyriekyuo/">All 7 Console Suites</a></div>
+</div><script>
+let mode='sun',t=0;const c=document.getElementById('bg'),x=c.getContext('2d');
+function resize(){c.width=innerWidth;c.height=innerHeight}onresize=resize;resize();
+function setMode(m){mode=m;const tp=document.getElementById('top'),bt=document.getElementById('bot');
+if(m==='aqua'){tp.style.background='linear-gradient(180deg,#08141A,#008B9E)';tp.style.borderColor='#00D4E8';bt.style.background='#08141A';bt.style.borderColor='#00D4E8';tp.innerHTML='<strong>NINTENDO 3DS // AQUA BLUE</strong><span>CTR-001 // LUMA B9S</span>';}
+else{tp.style.background='linear-gradient(180deg,#2B1055,#FF6B35)';tp.style.borderColor='#FF9E00';bt.style.background='#1A0933';bt.style.borderColor='#FF9E00';tp.innerHTML='<strong>NINTENDO 3DS // SUNSET CTR-001</strong><span>LUMA3DS + BOOT9STRAP</span>';}}
+function makeSplash(){const f=document.getElementById('up').files[0];if(!f){alert('Pick an image first!');return;}const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=240;cv.height=400;const cx=cv.getContext('2d');cx.translate(120,200);cx.rotate(-Math.PI/2);cx.drawImage(img,-200,-120,400,240);const d=cx.getImageData(0,0,240,400).data,out=new Uint8Array(288000);let j=0;for(let i=0;i<d.length;i+=4){out[j++]=d[i+2];out[j++]=d[i+1];out[j++]=d[i];}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='splash.bin';a.click();};img.src=URL.createObjectURL(f);}
+(function loop(){t+=0.03;const w=c.width,h=c.height,g=x.createLinearGradient(0,0,0,h);
+if(mode==='sun'){g.addColorStop(0,'#120624');g.addColorStop(.55,'#2B1055');g.addColorStop(1,'#FF6B35');}
+else{g.addColorStop(0,'#040B10');g.addColorStop(.55,'#08141A');g.addColorStop(1,'#008B9E');}
+x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=mode==='sun'?'#FFE8A3':'#7CF7FF';x.beginPath();x.arc(w/2,h*.52+Math.sin(t)*8,90,0,Math.PI*2);x.fill();
+x.fillStyle='#0B0516';x.fillRect(0,h*.62,w,h*.38);x.strokeStyle=mode==='sun'?'rgba(255,158,0,.45)':'rgba(0,212,232,.45)';
+for(let i=0;i<12;i++){const y=h*.62+(((i*28)+(t*40))%(h*.38));x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+requestAnimationFrame(loop);})();</script></body></html>
