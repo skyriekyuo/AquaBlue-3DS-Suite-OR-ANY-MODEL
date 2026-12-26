@@ -1,6 +1,0 @@
-if fget "C:/" "*.3ds"
-buildcia "C:/"
-else
-cp -w "C:/" "0:/roms/nds/"
-end
-echo "Cart dumped!"

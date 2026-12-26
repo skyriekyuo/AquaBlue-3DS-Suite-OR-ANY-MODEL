@@ -1,2 +1,0 @@
-cp -w 0:/3ds/open_agb_firm/borders/border_grid.bin 0:/3ds/open_agb_firm/border.bin
-echo "Active open_agb_firm border set to grid."

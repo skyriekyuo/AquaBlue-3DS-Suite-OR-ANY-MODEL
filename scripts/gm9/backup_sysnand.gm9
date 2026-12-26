@@ -1,4 +1,0 @@
-findnot "0:/gm9/out/$[DATESTAMP]_sysnand_???.bin" OUT
-backup "S:/nand_minsize.bin" "$[OUT]"
-cp -w "S:/essential.exefs" "0:/gm9/out/$[DATESTAMP]_essential.exefs"
-echo "SysNAND backed up!"

@@ -1,5 +1,0 @@
-cp -w "0:/boot.firm" "1:/boot.firm"
-cp -w "0:/boot.3dsx" "1:/boot.3dsx"
-mkdir "1:/rw/luma/payloads"
-cp -w "0:/luma/payloads/GodMode9.firm" "1:/rw/luma/payloads/GodMode9.firm"
-echo "CTRNAND synced!"
