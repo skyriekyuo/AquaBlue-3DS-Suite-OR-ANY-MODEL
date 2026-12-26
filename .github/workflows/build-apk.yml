@@ -12,13 +12,13 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Compile and Sign Ubuntu-iOS.apk
         run: |
@@ -37,9 +37,8 @@ jobs:
           "$BUILD_TOOLS/apksigner" sign --ks build/debug.keystore --ks-pass pass:android --out Ubuntu-iOS.apk build/aligned.apk
 
       - name: Publish Release APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v16.0
-          name: SAGA-CT Ubuntu-iOS Spatial OS (v16.0)
-          make_latest: true
-          files: ubuntu-ios-os/Ubuntu-iOS.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v16.0 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v16.0 ubuntu-ios-os/Ubuntu-iOS.apk --title "SAGA-CT Ubuntu-iOS Spatial OS (v16.0)" --notes "SAGA-CT Spatial OS: 3D J.A.R.V.I.S. iOS HUD + Android Hardware Bridge + Dual-Core Ubuntu Linux (Angel & Daemon)" --latest
