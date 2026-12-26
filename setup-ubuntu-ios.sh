@@ -15,9 +15,9 @@ proot-distro login ubuntu --shared-tmp -- bash -c '
 
   mkdir -p ~/.themes ~/.icons ~/.config/autostart ~/src && cd ~/src
   rm -rf WhiteSur-gtk-theme WhiteSur-icon-theme
-  git clone --depth=1 --single-branch https://github.com{o}/WhiteSur-gtk-theme.git
+  git clone --depth=1 --single-branch https://github.com/vinceliuice/WhiteSur-gtk-theme.git
   ./WhiteSur-gtk-theme/install.sh -c Dark -t blue
-  git clone --depth=1 --single-branch https://github.com{o}/WhiteSur-icon-theme.git
+  git clone --depth=1 --single-branch https://github.com/vinceliuice/WhiteSur-icon-theme.git
   ./WhiteSur-icon-theme/install.sh
 
   cat << "DESKTOP" > ~/.config/autostart/plank.desktop
