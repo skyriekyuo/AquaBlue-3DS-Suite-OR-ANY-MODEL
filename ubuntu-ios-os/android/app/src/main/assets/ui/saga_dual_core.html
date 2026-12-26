@@ -1,0 +1,514 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SAGA-CT Spatial OS • Angel & Daemon</title>
+<style>
+  :root {
+    --bg: #050608;
+    --glass: rgba(26, 28, 34, 0.74);
+    --border: rgba(255, 255, 255, 0.16);
+    --saga-gold: #ffd60a;
+    --angel-cyan: #64d2ff;
+    --daemon-crimson: #ff453a;
+    --ios-blue: #0a84ff;
+    --ios-green: #30d158;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+  body, html { width: 100%; height: 100%; background: var(--bg); color: #fff; overflow: hidden; }
+
+  #wallpaper {
+    position: fixed; inset: 0; z-index: 1;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(100, 210, 255, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 82% 24%, rgba(255, 69, 58, 0.18) 0%, transparent 48%),
+      radial-gradient(circle at 50% 85%, rgba(191, 90, 242, 0.18) 0%, transparent 52%),
+      linear-gradient(160deg, #0b0d12 0%, #141822 50%, #07080b 100%);
+  }
+
+  .status-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 600;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; font-size: 13px; font-weight: 600;
+  }
+  .dynamic-island {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: 148px; height: 34px; background: #000; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer; z-index: 610; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  }
+  .dynamic-island.expanded {
+    width: 92%; max-width: 390px; height: 118px; border-radius: 28px;
+    padding: 14px 18px; flex-direction: column; align-items: stretch; justify-content: space-between;
+  }
+  .island-compact { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .core-orbs { display: flex; gap: 5px; align-items: center; }
+  .orb { width: 8px; height: 8px; border-radius: 50%; animation: pulse 2s infinite; }
+  .orb.angel { background: var(--angel-cyan); box-shadow: 0 0 8px var(--angel-cyan); }
+  .orb.saga { background: var(--saga-gold); box-shadow: 0 0 8px var(--saga-gold); }
+  .orb.daemon { background: var(--daemon-crimson); box-shadow: 0 0 8px var(--daemon-crimson); }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+  .island-expanded-body { display: none; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .dynamic-island.expanded .island-expanded-body { display: flex; }
+  .island-telemetry { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.75); }
+  .island-quick-row { display: flex; gap: 6px; }
+  .island-btn {
+    flex: 1; padding: 6px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+
+  #boot-screen {
+    position: fixed; inset: 0; background: #000; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.6s ease;
+  }
+  .boot-ring {
+    width: 82px; height: 82px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--angel-cyan); border-bottom-color: var(--daemon-crimson);
+    animation: spin 1.1s linear infinite; margin-bottom: 34px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .boot-core-dot { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .boot-track { width: 210px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+  .boot-fill { width: 0%; height: 100%; background: #fff; transition: width 0.25s ease; }
+  .boot-msg { margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.65); }
+
+  #lock-screen {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 82px 24px 36px;
+    background: rgba(0,0,0,0.42); backdrop-filter: blur(12px);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  #lock-screen.unlocked { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  .lock-time { font-size: 80px; font-weight: 700; letter-spacing: -2px; text-align: center; line-height: 1; }
+  .lock-date { font-size: 17px; color: rgba(255,255,255,0.85); text-align: center; margin-bottom: 6px; }
+  .core-status-pills { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .core-pill {
+    padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    background: var(--glass); border: 1px solid var(--border);
+  }
+  .home-pill { width: 138px; height: 5px; background: #fff; border-radius: 99px; margin-top: 10px; }
+
+  #home-screen {
+    position: fixed; inset: 0; z-index: 100;
+    padding: 64px 20px 22px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .dual-core-widget {
+    background: var(--glass); backdrop-filter: blur(24px);
+    border: 1px solid var(--border); border-radius: 26px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .widget-top { display: flex; justify-content: space-between; align-items: center; }
+  .widget-title { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: var(--saga-gold); }
+  .core-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .core-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 10px; cursor: pointer; transition: transform 0.15s ease;
+  }
+  .core-card:active { transform: scale(0.96); }
+  .core-card h4 { font-size: 13px; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+  .core-card p { font-size: 11px; color: rgba(255,255,255,0.68); }
+
+  .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; }
+  .app-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .app-tile:active .app-icon { transform: scale(0.9); }
+  .app-icon {
+    width: 60px; height: 60px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: #fff;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35); transition: transform 0.15s ease;
+  }
+  .app-name { font-size: 11px; font-weight: 500; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
+
+  .ios-dock {
+    background: rgba(255,255,255,0.16); backdrop-filter: blur(26px);
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 28px;
+    padding: 10px 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+
+  #saga-console {
+    position: fixed; inset: 48px 0 0 0; z-index: 580;
+    background: rgba(10, 11, 15, 0.96); backdrop-filter: blur(30px);
+    border-top-left-radius: 28px; border-top-right-radius: 28px;
+    border-top: 1px solid var(--border);
+    display: none; flex-direction: column; padding: 16px;
+  }
+  #saga-console.open { display: flex; }
+  .console-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .agent-tabs { display: flex; gap: 6px; margin: 10px 0; }
+  .agent-tab {
+    flex: 1; padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .agent-tab.active[data-agent="saga"] { background: rgba(255, 214, 10, 0.22); border-color: var(--saga-gold); color: var(--saga-gold); }
+  .agent-tab.active[data-agent="angel"] { background: rgba(100, 210, 255, 0.22); border-color: var(--angel-cyan); color: var(--angel-cyan); }
+  .agent-tab.active[data-agent="daemon"] { background: rgba(255, 69, 58, 0.22); border-color: var(--daemon-crimson); color: var(--daemon-crimson); }
+
+  .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+  .q-chip {
+    white-space: nowrap; padding: 6px 10px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 11px; color: #fff; cursor: pointer;
+  }
+  #chat-feed {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    padding: 8px 2px; font-size: 13px;
+  }
+  .msg { padding: 10px 12px; border-radius: 16px; max-width: 92%; line-height: 1.4; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: var(--ios-blue); color: #fff; }
+  .msg.saga { align-self: flex-start; background: rgba(255,214,10,0.12); border: 1px solid rgba(255,214,10,0.35); }
+  .msg.angel { align-self: flex-start; background: rgba(100,210,255,0.12); border: 1px solid rgba(100,210,255,0.35); }
+  .msg.daemon { align-self: flex-start; background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.35); font-family: "SF Mono", monospace; font-size: 12px; }
+  .msg-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 4px; display: block; opacity: 0.85; }
+
+  .input-dock { display: flex; gap: 8px; padding-top: 8px; }
+  #agent-input {
+    flex: 1; background: #1c1c1e; border: 1px solid #333; border-radius: 14px;
+    padding: 11px 14px; color: #fff; font-size: 13px; outline: none;
+  }
+  .send-btn { background: var(--ios-blue); border: none; border-radius: 14px; padding: 0 16px; color: #fff; font-weight: 700; cursor: pointer; }
+
+  #power-screen {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(8, 8, 10, 0.86); backdrop-filter: blur(28px);
+    display: none; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 78px 24px 56px;
+  }
+  #power-screen.open { display: flex; }
+  .power-pill {
+    position: relative; width: 280px; height: 64px; border-radius: 99px;
+    background: rgba(48,48,52,0.88); border: 1px solid var(--border);
+    display: flex; align-items: center; padding: 5px;
+  }
+  .power-knob {
+    width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--daemon-crimson);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px;
+    cursor: grab; touch-action: none; z-index: 2;
+  }
+  .power-text { position: absolute; left: 68px; right: 16px; text-align: center; font-size: 16px; color: rgba(255,255,255,0.78); }
+</style>
+</head>
+<body>
+
+<div id="wallpaper"></div>
+
+<div class="status-bar">
+  <span id="sb-time">12:00</span>
+  <div class="dynamic-island" id="dynamic-island" onclick="toggleIsland(event)">
+    <div class="island-compact">
+      <div class="core-orbs">
+        <span class="orb angel"></span>
+        <span class="orb saga"></span>
+        <span class="orb daemon"></span>
+      </div>
+      <span style="font-size:11px;font-weight:700;" id="island-label">SAGA-CT</span>
+    </div>
+    <div class="island-expanded-body" onclick="event.stopPropagation()">
+      <div class="island-telemetry">
+        <span>ANGEL: HUD Sync</span>
+        <span>DAEMON: Ubuntu 24.04</span>
+      </div>
+      <div class="island-quick-row">
+        <button class="island-btn" onclick="openConsole('saga')">Ask SAGA-CT</button>
+        <button class="island-btn" onclick="openConsole('angel')">Angel UI</button>
+        <button class="island-btn" onclick="openConsole('daemon')">Daemon Root</button>
+      </div>
+    </div>
+  </div>
+  <span id="sb-net">VLAN10 100%</span>
+</div>
+
+<div id="boot-screen">
+  <div class="boot-ring"><div class="boot-core-dot"></div></div>
+  <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+  <div class="boot-msg" id="boot-msg">Initializing SAGA-CT, Angel &amp; Daemon...</div>
+</div>
+
+<div id="lock-screen" onclick="unlockPhone()">
+  <div>
+    <div class="lock-date" id="lock-date">Saturday, December 26</div>
+    <div class="lock-time" id="lock-time">12:00</div>
+    <div class="core-status-pills">
+      <div class="core-pill" style="color:var(--saga-gold)">★ SAGA-CT Architect</div>
+      <div class="core-pill" style="color:var(--angel-cyan)">◈ Angel HUD Ready</div>
+      <div class="core-pill" style="color:var(--daemon-crimson)">⚡ Daemon Linux Live</div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <span style="font-size:13px;color:rgba(255,255,255,0.75);">Tap to Unlock Spatial OS</span>
+    <div class="home-pill"></div>
+  </div>
+</div>
+
+<div id="home-screen">
+  <div class="dual-core-widget">
+    <div class="widget-top">
+      <span class="widget-title">SAGA-CT-CORE-VLAN10 • LIVE ORCHESTRATOR</span>
+      <span style="font-size:11px;color:var(--ios-green);" id="bridge-badge">● LINKED</span>
+    </div>
+    <div class="core-cards">
+      <div class="core-card" onclick="openConsole('angel')">
+        <h4 style="color:var(--angel-cyan)">◈ ANGEL CORE</h4>
+        <p>iOS HUD, Android Bridge &amp; AirDrop Mesh</p>
+      </div>
+      <div class="core-card" onclick="openConsole('daemon')">
+        <h4 style="color:var(--daemon-crimson)">⚡ DAEMON CORE</h4>
+        <p>Ubuntu Linux Kernel, apt &amp; Root Shell</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-grid">
+    <div class="app-tile" onclick="openConsole('saga')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#ffd60a,#ff9f0a);color:#000">★</div>
+      <span class="app-name">SAGA-CT</span>
+    </div>
+    <div class="app-tile" onclick="openConsole('angel')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#64d2ff,#0a84ff)">◈</div>
+      <span class="app-name">Angel HUD</span>
+    </div>
+    <div class="app-tile" onclick="openConsole('daemon')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#ff453a,#8e001c)">⚡</div>
+      <span class="app-name">Daemon</span>
+    </div>
+    <div class="app-tile" onclick="launchAndroidApp('com.android.settings','settings')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#8e8e93,#48484a)">⚙</div>
+      <span class="app-name">Settings</span>
+    </div>
+    <div class="app-tile" onclick="launchAndroidApp('com.android.chrome','browser')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#0a84ff,#5ac8fa)">🧭</div>
+      <span class="app-name">Safari</span>
+    </div>
+    <div class="app-tile" onclick="launchAndroidApp('com.android.camera2','camera')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#636366,#2c2c2e)">📷</div>
+      <span class="app-name">Camera</span>
+    </div>
+    <div class="app-tile" onclick="lockPhone()">
+      <div class="app-icon" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6)">🔒</div>
+      <span class="app-name">Lock</span>
+    </div>
+    <div class="app-tile" onclick="openPowerMenu()">
+      <div class="app-icon" style="background:linear-gradient(135deg,#ff3b30,#b00020)">⏻</div>
+      <span class="app-name">Power</span>
+    </div>
+  </div>
+
+  <div class="ios-dock">
+    <div class="app-tile" onclick="launchAndroidApp('com.android.dialer','phone')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#30d158,#248a3d)">📞</div>
+    </div>
+    <div class="app-tile" onclick="launchAndroidApp('com.android.mms','messages')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#32d74b,#28cd41)">💬</div>
+    </div>
+    <div class="app-tile" onclick="openConsole('saga')">
+      <div class="app-icon" style="background:linear-gradient(135deg,#1c1c1e,#3a3a3c);border:1px solid var(--saga-gold)">⌘</div>
+    </div>
+    <div class="app-tile" onclick="openPowerMenu()">
+      <div class="app-icon" style="background:linear-gradient(135deg,#ff453a,#d70015)">⏻</div>
+    </div>
+  </div>
+</div>
+
+<div id="saga-console">
+  <div class="console-header">
+    <div>
+      <strong id="console-title" style="color:var(--saga-gold)">★ SAGA-CT ARCHITECT</strong>
+      <div style="font-size:11px;color:rgba(255,255,255,0.6);" id="console-sub">Dual-Core Router (Angel + Daemon)</div>
+    </div>
+    <button onclick="closeConsole()" style="background:#2c2c2e;border:none;color:#fff;padding:7px 14px;border-radius:12px;font-weight:600;">Done</button>
+  </div>
+
+  <div class="agent-tabs">
+    <button class="agent-tab active" data-agent="saga" onclick="selectAgent('saga')">★ SAGA-CT</button>
+    <button class="agent-tab" data-agent="angel" onclick="selectAgent('angel')">◈ ANGEL</button>
+    <button class="agent-tab" data-agent="daemon" onclick="selectAgent('daemon')">⚡ DAEMON</button>
+  </div>
+
+  <div class="quick-chips">
+    <span class="q-chip" onclick="sendQuick('status')">System Telemetry</span>
+    <span class="q-chip" onclick="sendQuick('angel: sync mesh')">Angel: Sync AirDrop Mesh</span>
+    <span class="q-chip" onclick="sendQuick('daemon: uname -a && uptime')">Daemon: Kernel &amp; Uptime</span>
+    <span class="q-chip" onclick="sendQuick('daemon: free -h && df -h /')">Daemon: RAM &amp; Disk</span>
+    <span class="q-chip" onclick="sendQuick('angel: wifi')">Angel: Wi-Fi Settings</span>
+  </div>
+
+  <div id="chat-feed">
+    <div class="msg saga">
+      <span class="msg-tag">SAGA-CT ARCHITECT</span>
+      Dual-core link active. Route tasks to <b>Angel</b> for iOS/Android hardware &amp; UI controls, or <b>Daemon</b> for direct Ubuntu Linux execution.
+    </div>
+  </div>
+
+  <div class="input-dock">
+    <input id="agent-input" placeholder="Command SAGA-CT, Angel, or Daemon..." onkeydown="if(event.key==='Enter')sendMessage()"/>
+    <button class="send-btn" onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<div id="power-screen">
+  <div class="power-pill" id="p-track">
+    <div class="power-knob" id="p-knob">⏻</div>
+    <div class="power-text">slide to power off</div>
+  </div>
+  <div style="display:flex;gap:12px;">
+    <button onclick="execPower('reboot')" style="padding:14px 22px;border-radius:16px;background:#2c2c2e;color:#fff;border:1px solid #444;">Restart Cores</button>
+    <button onclick="closePowerMenu()" style="padding:14px 22px;border-radius:16px;background:#2c2c2e;color:#fff;border:1px solid #444;">Cancel</button>
+  </div>
+</div>
+
+<script>
+  const API = "http://127.0.0.1:8765";
+  let currentAgent = "saga";
+
+  function tick() {
+    const d = new Date();
+    const t = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    document.getElementById("sb-time").textContent = t;
+    document.getElementById("lock-time").textContent = t;
+    document.getElementById("lock-date").textContent = d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
+  }
+  setInterval(tick, 1000); tick();
+
+  let p = 0;
+  const bInt = setInterval(() => {
+    p += 25;
+    document.getElementById("boot-fill").style.width = p + "%";
+    if (p === 50) document.getElementById("boot-msg").textContent = "Waking Angel HUD & Daemon Linux...";
+    if (p >= 100) {
+      clearInterval(bInt);
+      setTimeout(() => {
+        const bs = document.getElementById("boot-screen");
+        bs.style.opacity = "0";
+        setTimeout(() => bs.style.display = "none", 600);
+      }, 300);
+    }
+  }, 320);
+
+  function unlockPhone() { document.getElementById("lock-screen").classList.add("unlocked"); }
+  function lockPhone() { closeConsole(); document.getElementById("lock-screen").classList.remove("unlocked"); }
+  function toggleIsland(e) { e.stopPropagation(); document.getElementById("dynamic-island").classList.toggle("expanded"); }
+  function openPowerMenu() { closeConsole(); document.getElementById("power-screen").classList.add("open"); }
+  function closePowerMenu() { document.getElementById("power-screen").classList.remove("open"); }
+
+  window.handleIosHomeGesture = function () { closeConsole(); closePowerMenu(); };
+
+  function openConsole(agent) {
+    document.getElementById("dynamic-island").classList.remove("expanded");
+    document.getElementById("saga-console").classList.add("open");
+    selectAgent(agent || "saga");
+  }
+  function closeConsole() { document.getElementById("saga-console").classList.remove("open"); }
+
+  function selectAgent(agent) {
+    currentAgent = agent;
+    document.querySelectorAll(".agent-tab").forEach(b => b.classList.toggle("active", b.dataset.agent === agent));
+    const title = document.getElementById("console-title");
+    const sub = document.getElementById("console-sub");
+    if (agent === "angel") {
+      title.textContent = "◈ ANGEL CORE (FRONTEND & BRIDGE)";
+      title.style.color = "var(--angel-cyan)";
+      sub.textContent = "Controls iOS HUD, Android Intents, Wi-Fi & AirDrop Mesh";
+    } else if (agent === "daemon") {
+      title.textContent = "⚡ DAEMON CORE (UBUNTU LINUX)";
+      title.style.color = "var(--daemon-crimson)";
+      sub.textContent = "Direct Ubuntu 24.04 RootFS, Services & Shell Execution";
+    } else {
+      title.textContent = "★ SAGA-CT ARCHITECT";
+      title.style.color = "var(--saga-gold)";
+      sub.textContent = "Auto-routes between Angel & Daemon";
+    }
+  }
+
+  function appendMsg(role, tag, text) {
+    const feed = document.getElementById("chat-feed");
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.innerHTML = `<span class="msg-tag">${tag}</span>${text}`;
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function sendQuick(text) {
+    document.getElementById("agent-input").value = text;
+    sendMessage();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("agent-input");
+    const raw = input.value.trim();
+    if (!raw) return;
+    input.value = "";
+    appendMsg("user", "YOU", raw);
+
+    let target = currentAgent;
+    let prompt = raw;
+    if (raw.toLowerCase().startsWith("angel:")) { target = "angel"; prompt = raw.slice(6).trim(); }
+    if (raw.toLowerCase().startsWith("daemon:")) { target = "daemon"; prompt = raw.slice(7).trim(); }
+
+    try {
+      const res = await fetch(API + "/interact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agent: target, prompt })
+      });
+      const data = await res.json();
+      if (data.angel) appendMsg("angel", "◈ ANGEL CORE", data.angel);
+      if (data.daemon) appendMsg("daemon", "⚡ DAEMON CORE", data.daemon);
+      if (data.saga) appendMsg("saga", "★ SAGA-CT", data.saga);
+      if (data.android_panel && window.AndroidBridge) {
+        window.AndroidBridge.openAndroidSettings(data.android_panel);
+      }
+    } catch (e) {
+      if (target === "daemon" && window.AndroidBridge && window.AndroidBridge.runUbuntuCommand) {
+        appendMsg("daemon", "⚡ DAEMON (LOCAL BRIDGE)", window.AndroidBridge.runUbuntuCommand(prompt));
+      } else {
+        appendMsg("saga", "★ SAGA-CT", `Routed "${prompt}" to ${target.toUpperCase()}.`);
+      }
+    }
+  }
+
+  function launchAndroidApp(pkg, panel) {
+    fetch(API + "/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ package: pkg })
+    }).catch(() => {
+      if (window.AndroidBridge && window.AndroidBridge.openAndroidSettings) {
+        window.AndroidBridge.openAndroidSettings(panel);
+      }
+    });
+  }
+
+  const knob = document.getElementById("p-knob");
+  let drag = false, sx = 0;
+  knob.addEventListener("touchstart", e => { drag = true; sx = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (!drag) return;
+    const dx = Math.max(0, Math.min(214, e.touches[0].clientX - sx));
+    knob.style.transform = `translateX(${dx}px)`;
+    if (dx >= 210) { drag = false; execPower("shutdown"); }
+  }, { passive: true });
+  window.addEventListener("touchend", () => { drag = false; knob.style.transform = "translateX(0px)"; });
+
+  function execPower(action) {
+    if (window.AndroidBridge && window.AndroidBridge.executePowerAction) {
+      window.AndroidBridge.executePowerAction(action);
+    }
+    fetch(API + "/power", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action })
+    }).catch(() => {});
+  }
+</script>
+</body>
+</html>
