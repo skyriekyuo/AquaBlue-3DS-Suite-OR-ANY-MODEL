@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGA-CT Studio Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  body { background: #0b0d13; color: #f8fafc; padding: 20px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 16px; color: #38bdf8; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { background: #181c26; border: 1px solid #334155; color: #e2e8f0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .panel { display: none; background: #131722; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; }
+  .panel.active { display: block; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #1e293b; font-size: 13px; }
+  button.act { background: #38bdf8; color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  textarea, input { width: 100%; background: #0b0d13; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-family: monospace; }
+  audio, video { width: 100%; margin-top: 12px; border-radius: 12px; }
+</style>
+</head>
+<body>
+  <h1>SAGA-CT Local Wi-Fi Studio Hub</h1>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('media', this)">Media Streamer</div>
+    <div class="tab" onclick="showTab('health', this)">Hardware Monitor</div>
+    <div class="tab" onclick="showTab('saves', this)">Retro Save Manager</div>
+    <div class="tab" onclick="showTab('notes', this)">Quick-Note Pad</div>
+  </div>
+  <div id="media" class="panel active">
+    <div id="mediaList">Loading local Music &amp; Videos...</div>
+    <audio id="playerA" controls style="display:none;"></audio>
+    <video id="playerV" controls style="display:none;"></video>
+  </div>
+  <div id="health" class="panel"><div id="healthData">Loading telemetry...</div></div>
+  <div id="saves" class="panel"><div id="saveList">Scanning local save folders...</div></div>
+  <div id="notes" class="panel">
+    <input id="noteTitle" placeholder="Snippet or note title...">
+    <textarea id="noteBody" rows="4" placeholder="Write code snippet or note..."></textarea>
+    <button class="act" onclick="saveNote()">Save to Vault</button>
+    <div id="noteList" style="margin-top:14px;"></div>
+  </div>
+<script>
+  function showTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active'); document.getElementById(id).classList.add('active');
+    if (id === 'health') loadHealth();
+    if (id === 'saves') loadSaves();
+    if (id === 'notes') loadNotes();
+  }
+  async function loadMedia() {
+    const r = await fetch('/api/media'); const list = await r.json();
+    const box = document.getElementById('mediaList');
+    if (!list.length) { box.textContent = 'No media files found in Music or Videos folders.'; return; }
+    box.innerHTML = list.map(m => `<div class="item"><span>${m.name}</span><button class="act" onclick="playMedia('${encodeURIComponent(m.path)}', ${m.isVideo})">Play</button></div>`).join('');
+  }
+  function playMedia(p, isVid) {
+    const a = document.getElementById('playerA'), v = document.getElementById('playerV');
+    a.pause(); v.pause(); a.style.display = 'none'; v.style.display = 'none';
+    const el = isVid ? v : a; el.src = '/stream?path=' + p; el.style.display = 'block'; el.play();
+  }
+  async function loadHealth() {
+    const r = await fetch('/api/health'); const h = await r.json();
+    document.getElementById('healthData').innerHTML = `<div class="item"><b>Host</b><span>${h.host}</span></div><div class="item"><b>CPU Load</b><span>${h.cpu}%</span></div><div class="item"><b>RAM Usage</b><span>${h.mem}%</span></div><div class="item"><b>C: Free Space</b><span>${h.freeGB} GB</span></div>`;
+  }
+  async function loadSaves() {
+    const r = await fetch('/api/saves'); const list = await r.json();
+    const box = document.getElementById('saveList');
+    if (!list.length) { box.textContent = 'No .sav/.srm/.dsv files found in Vault or Documents.'; return; }
+    box.innerHTML = list.map(s => `<div class="item"><span>${s.name}</span><a href="/stream?path=${encodeURIComponent(s.path)}" download><button class="act">Download</button></a></div>`).join('');
+  }
+  async function loadNotes() {
+    const r = await fetch('/api/notes'); const list = await r.json();
+    document.getElementById('noteList').innerHTML = list.map(n => `<div class="item" style="flex-direction:column;align-items:flex-start;"><b>${n.title}</b><pre style="margin-top:6px;white-space:pre-wrap;color:#94a3b8;">${n.body}</pre></div>`).join('');
+  }
+  async function saveNote() {
+    const title = document.getElementById('noteTitle').value.trim() || 'Untitled';
+    const body = document.getElementById('noteBody').value;
+    if (!body) return;
+    await fetch('/api/notes', { method: 'POST', body: JSON.stringify({ title, body }) });
+    document.getElementById('noteTitle').value = ''; document.getElementById('noteBody').value = '';
+    loadNotes();
+  }
+  loadMedia();
+</script>
+</body>
+</html>
