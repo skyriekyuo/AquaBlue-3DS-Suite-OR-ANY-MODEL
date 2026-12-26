@@ -1,2 +1,8 @@
-
 *.sh text eol=lf
+*.nsz filter=lfs diff=lfs merge=lfs -text
+*.iso filter=lfs diff=lfs merge=lfs -text
+*.cso filter=lfs diff=lfs merge=lfs -text
+*.msix filter=lfs diff=lfs merge=lfs -text
+*.msixbundle filter=lfs diff=lfs merge=lfs -text
+*.cia filter=lfs diff=lfs merge=lfs -text
+*.nsp filter=lfs diff=lfs merge=lfs -text
