@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+  @keyframes dichroicShift {
+    0% { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 22px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(254, 243, 199, 0.35); }
+    33% { border-color: rgba(232, 121, 249, 0.65); box-shadow: 0 0 24px rgba(232, 121, 249, 0.28), inset 0 1px 1px rgba(254, 243, 199, 0.35); }
+    66% { border-color: rgba(250, 204, 21, 0.65); box-shadow: 0 0 22px rgba(250, 204, 21, 0.25), inset 0 1px 1px rgba(103, 232, 249, 0.35); }
+    100% { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 22px rgba(56, 189, 248, 0.25), inset 0 1px 1px rgba(254, 243, 199, 0.35); }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+  body { background: radial-gradient(circle at 25% 18%, #1e1b2e 0%, #12151e 48%, #080a0f 100%); color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  #hud3d { position: fixed; inset: 0; z-index: 0; pointer-events: auto; }
+  .layer { position: relative; z-index: 10; display: flex; flex-direction: column; height: 100vh; pointer-events: none; }
+  .layer * { pointer-events: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #7dd3fc; }
+  .island { background: linear-gradient(145deg, rgba(24,28,38,0.9), rgba(13,16,23,0.95)); border-radius: 24px; padding: 6px 16px; font-size: 11px; display: flex; align-items: center; gap: 8px; cursor: pointer; backdrop-filter: blur(18px); animation: dichroicShift 8s infinite linear; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+  .hud-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 16px; }
+  .hcard { background: linear-gradient(145deg, rgba(38,43,58,0.68), rgba(17,20,28,0.85)); border: 1px solid rgba(226,232,240,0.24); backdrop-filter: blur(18px); border-radius: 16px; padding: 10px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.65), inset 0 1px 1px rgba(254,243,199,0.3); cursor: pointer; }
+  .hval { font-size: 17px; font-weight: 800; font-family: monospace; background: linear-gradient(90deg, #67e8f9, #f0abfc, #fde047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hlbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-top: 2px; }
+  .spacer { flex: 1; pointer-events: none !important; }
+  .search-wrap { padding: 4px 16px 8px; display: flex; gap: 8px; }
+  .search { flex: 1; background: rgba(20,24,34,0.85); border: 1px solid rgba(232,121,249,0.35); backdrop-filter: blur(20px); border-radius: 16px; padding: 10px 14px; color: #fff; font-size: 13px; outline: none; }
+  .mic { width: 42px; height: 42px; border-radius: 14px; background: rgba(56,189,248,0.22); border: 1px solid rgba(56,189,248,0.5); color: #38bdf8; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .grid { max-height: 36vh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; padding: 8px 16px; overflow-y: auto; align-content: start; background: linear-gradient(to top, rgba(8,10,15,0.9), transparent); }
+  .app { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+  .icon { width: 54px; height: 54px; border-radius: 15px; overflow: hidden; background: linear-gradient(145deg, rgba(38,43,58,0.75), rgba(17,20,28,0.9)); border: 1px solid rgba(226,232,240,0.24); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.6); margin-bottom: 4px; }
+  .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .label { font-size: 10px; max-width: 70px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+  .dock-wrap { padding: 8px 14px 16px; background: rgba(8,10,15,0.92); }
+  .dock { background: linear-gradient(145deg, rgba(24,28,38,0.9), rgba(13,16,23,0.95)); backdrop-filter: blur(28px); border-radius: 26px; padding: 10px; display: flex; justify-content: space-around; animation: dichroicShift 8s infinite linear; }
+  .cc { position: fixed; top: 48px; left: 14px; right: 14px; background: linear-gradient(145deg, rgba(20,24,34,0.95), rgba(10,12,18,0.98)); backdrop-filter: blur(30px); border-radius: 24px; padding: 16px; display: none; flex-direction: column; gap: 10px; z-index: 40; animation: dichroicShift 8s infinite linear; }
+  .cc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cc-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(226,232,240,0.18); border-radius: 14px; padding: 11px 13px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .cc-btn.active { background: #0284c7; border-color: #38bdf8; }
+  .slider-row { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 9px 14px; display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; }
+  .slider-row input { flex: 1; accent-color: #e879f9; }
+  .modal { position: fixed; inset: 0; background: rgba(8,10,15,0.97); display: none; flex-direction: column; padding: 16px; z-index: 50; }
+  .m-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(232,121,249,0.3); color: #67e8f9; }
+  .m-body { flex: 1; overflow-y: auto; font-family: monospace; font-size: 13px; color: #e0f2fe; white-space: pre-wrap; padding: 12px 0; }
+  .m-in { display: flex; gap: 8px; }
+  .m-in input { flex: 1; background: rgba(20,24,34,0.9); border: 1px solid rgba(56,189,248,0.4); border-radius: 10px; padding: 12px; color: #fff; font-family: monospace; font-size: 14px; }
+</style>
+</head>
+<body>
+  <canvas id="hud3d"></canvas>
+  <div class="layer">
+    <div class="top">
+      <span id="clock">12:00</span>
+      <div class="island" onclick="toggleCC()"><span class="pulse"></span><span>SAGA-CT • J.A.R.V.I.S. HUD</span></div>
+      <span id="bat">100%</span>
+    </div>
+
+    <div id="splitTerminal" style="display:none;height:30vh;background:rgba(10,12,18,0.94);border-bottom:1px solid rgba(232,121,249,0.45);padding:10px 14px;flex-direction:column;z-index:25;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#67e8f9;font-weight:700;padding-bottom:6px;">
+        <span>SAGA-CT SPLIT WORKSPACE</span>
+        <button onclick="toggleSplitView()" style="background:#ef4444;border:none;color:#fff;padding:2px 8px;border-radius:6px;font-size:10px;">Close</button>
+      </div>
+      <div id="splitOut" style="flex:1;overflow-y:auto;font-family:monospace;font-size:11px;color:#7dd3fc;white-space:pre-wrap;">SAGA-CT Split Workspace Ready.\n</div>
+      <div style="display:flex;gap:6px;padding-top:6px;">
+        <input id="splitIn" placeholder="Run command..." style="flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 10px;color:#fff;font-family:monospace;font-size:12px;" onkeydown="if(event.key==='Enter')runSplitCmd()">
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hcard" onclick="openAngel()"><div class="hval" id="angelHud">ON</div><div class="hlbl">Angel</div></div>
+      <div class="hcard" onclick="openMeshRadar()"><div class="hval" id="peerHud">0</div><div class="hlbl">Wi-Fi Mesh</div></div>
+      <div class="hcard" onclick="openDaemon()"><div class="hval" id="daemonHud">ON</div><div class="hlbl">Daemon</div></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="search-wrap">
+      <input class="search" id="q" placeholder="Command SAGA-CT or Search Apps..." oninput="filterApps()" onkeydown="if(event.key==='Enter')quickExec()">
+      <div class="mic" onclick="startVoice()">MIC</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="dock-wrap">
+      <div class="dock">
+        <div class="app" onclick="if(window.Android)Android.openPhone()"><div class="icon" style="background:linear-gradient(135deg,#22c55e,#15803d)">TEL</div><div class="label">Phone</div></div>
+        <div class="app" onclick="if(window.Android)Android.openMessages()"><div class="icon" style="background:linear-gradient(135deg,#38bdf8,#0284c7)">MSG</div><div class="label">Messages</div></div>
+        <div class="app" onclick="openModal('term')"><div class="icon" style="background:linear-gradient(135deg,#0284c7,#1e3a8a)">&gt;_</div><div class="label">Ubuntu</div></div>
+        <div class="app" onclick="openMeshRadar()"><div class="icon" style="background:linear-gradient(135deg,#c084fc,#7e22ce)">NET</div><div class="label">AirDrop</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc" id="cc">
+    <div class="cc-grid">
+      <div class="cc-btn" onclick="openMeshRadar()"><span>Wi-Fi Mesh Radar</span><span id="peerCount">0 Nodes</span></div>
+      <div class="cc-btn" onclick="airdropClipboard()"><span>AirDrop Clipboard</span><span>Beam</span></div>
+      <div class="cc-btn" onclick="openAngel()"><span>Angel Service</span><span id="angelState">Active</span></div>
+      <div class="cc-btn" onclick="openDaemon()"><span>System Daemon</span><span id="daemonState">Active</span></div>
+      <div class="cc-btn" onclick="openExplorer('/sdcard/Download')"><span>File Explorer</span><span>Open</span></div>
+      <div class="cc-btn" onclick="openModules()"><span>Ubuntu Modules</span><span>Run</span></div>
+      <div class="cc-btn" onclick="toggleAudioViz()" id="vizBtn"><span>Audio Reactor</span><span>Off</span></div>
+      <div class="cc-btn" onclick="toggleSplitView()" id="splitBtn"><span>iPad Split-View</span><span>Off</span></div>
+      <div class="cc-btn" onclick="visionScan()"><span>J.A.R.V.I.S. Vision</span><span>Cam</span></div>
+      <div class="cc-btn" onclick="triggerOTA()"><span>GitHub OTA Sync</span><span id="otaState">Pull</span></div>
+      <div class="cc-btn" id="torchBtn" onclick="toggleTorch()"><span>Flashlight</span><span>Off</span></div>
+      <div class="cc-btn" onclick="if(window.Android)Android.expandNotifications()"><span>Notifications</span><span>Pull</span></div>
+    </div>
+    <div class="slider-row"><span>HUD Brightness</span><input type="range" min="10" max="100" value="85" oninput="setBright(this.value)"></div>
+    <div class="slider-row"><span>System Audio</span><input type="range" min="0" max="100" value="65" oninput="setVol(this.value)"></div>
+  </div>
+
+  <div class="modal" id="mesh">
+    <div class="m-head"><b>SAGA-CT Wi-Fi Mesh &amp; Vault Radar</b><button onclick="closeModal('mesh')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div>
+    <div style="display:flex;gap:8px;padding:10px 0;">
+      <button onclick="airdropClipboard()" style="background:#38bdf8;border:none;color:#000;font-weight:800;padding:8px 12px;border-radius:10px;font-size:12px;">Beam Clipboard to PC</button>
+      <button onclick="openExplorer('/sdcard/Download')" style="background:rgba(232,121,249,0.25);border:1px solid #e879f9;color:#fff;font-weight:700;padding:8px 12px;border-radius:10px;font-size:12px;">Drop File to Vault</button>
+    </div>
+    <div class="m-body" id="meshList" style="font-family:-apple-system,sans-serif;color:#f8fafc;">Scanning local Wi-Fi for SAGA-CT Laptop Nodes...</div>
+  </div>
+
+  <div class="modal" id="explorer">
+    <div class="m-head"><b id="expTitle">Storage Explorer</b><button onclick="closeModal('explorer')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div>
+    <div class="m-body" id="expList" style="font-family:-apple-system,sans-serif;color:#e0f2fe;">Loading...</div>
+  </div>
+
+  <div class="modal" id="mods">
+    <div class="m-head"><b>Ubuntu Native Modules</b><button onclick="closeModal('mods')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div>
+    <div class="m-body" id="mlist" style="font-family:-apple-system,sans-serif;color:#e0f2fe;">Scanning modules...</div>
+  </div>
+
+  <div class="modal" id="angel">
+    <div class="m-head"><b>Angel Service Telemetry</b><div style="display:flex;gap:8px;"><button onclick="toggleAngel()" id="angelToggleBtn" style="background:#0284c7;border:none;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;">Toggle</button><button onclick="closeModal('angel')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div></div>
+    <div class="m-body" id="alogs">Connecting to Angel Service...</div>
+  </div>
+
+  <div class="modal" id="daemon">
+    <div class="m-head"><b>System Watchdog Daemon</b><div style="display:flex;gap:8px;"><button onclick="toggleDaemon()" id="daemonToggleBtn" style="background:#059669;border:none;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;">Toggle</button><button onclick="closeModal('daemon')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div></div>
+    <div class="m-body" id="dlogs">Connecting to System Daemon...</div>
+  </div>
+
+  <div class="modal" id="term">
+    <div class="m-head"><b>SAGA-CT-CORE-VLAN10 // Ubuntu Linux</b><button onclick="closeModal('term')" style="background:#ef4444;border:none;color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;">Done</button></div>
+    <div class="m-body" id="tout">SAGA-CT Spatial Core Online.\n</div>
+    <div class="m-in"><input id="tcmd" placeholder="Execute Ubuntu command..." onkeydown="if(event.key==='Enter')runCmd()"></div>
+  </div>
+
+<script>
+  const API = "http://127.0.0.1:8080";
+  let allApps = [], latestPeers = [];
+  let audioCtx = null, analyser = null, audioData = null, audioActive = false, splitActive = false;
+
+  const canvas = document.getElementById("hud3d");
+  const ctx = canvas.getContext("2d");
+  let W, H, rotY = 0, rotX = 0.25, velY = 0.008, velX = 0.002, dragging = false, lx = 0, ly = 0, boost = 1;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  window.addEventListener("resize", resize); resize();
+
+  canvas.addEventListener("touchstart", e => { dragging = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; boost = 1.6; });
+  canvas.addEventListener("touchmove", e => {
+    if (!dragging) return;
+    const dx = e.touches[0].clientX - lx, dy = e.touches[0].clientY - ly;
+    velY = dx * 0.004; velX = dy * 0.004; rotY += velY; rotX += velX;
+    lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+  });
+  canvas.addEventListener("touchend", () => { dragging = false; });
+  function pulseCore(mult) { boost = mult; setTimeout(() => { boost = 1; }, 900); }
+
+  const pts = [];
+  for (let i = 0; i < 150; i++) {
+    const phi = Math.acos(-1 + (2 * i) / 150);
+    const theta = Math.sqrt(150 * Math.PI) * phi;
+    pts.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) });
+  }
+
+  function draw3D() {
+    ctx.fillStyle = "rgba(8, 10, 15, 0.28)";
+    ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.34, R = Math.min(W, H) * 0.25 * (1 + (boost - 1) * 0.15);
+    if (!dragging) { rotY += velY * boost; rotX += velX * boost; velY *= 0.98; if (Math.abs(velY) < 0.006) velY = 0.006; velX *= 0.98; }
+
+    [R * 1.35, R * 1.55].forEach((rr, idx) => {
+      ctx.beginPath();
+      ctx.strokeStyle = idx === 0 ? "rgba(103,232,249,0.28)" : "rgba(232,121,249,0.22)";
+      ctx.lineWidth = 1.2;
+      ctx.ellipse(cx, cy, rr, rr * 0.42, rotY * (idx === 0 ? 0.5 : -0.3), 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    const proj = pts.map(p => {
+      let x1 = p.x * Math.cos(rotY) - p.z * Math.sin(rotY);
+      let z1 = p.z * Math.cos(rotY) + p.x * Math.sin(rotY);
+      let y2 = p.y * Math.cos(rotX) - z1 * Math.sin(rotX);
+      let z2 = z1 * Math.cos(rotX) + p.y * Math.sin(rotX);
+      const scale = 3.2 / (3.2 + z2);
+      return { sx: cx + x1 * R * scale, sy: cy + y2 * R * scale, z: z2, s: scale };
+    });
+
+    for (let i = 0; i < proj.length; i++) {
+      for (let j = i + 1; j < proj.length; j++) {
+        const dx = proj[i].sx - proj[j].sx, dy = proj[i].sy - proj[j].sy;
+        const d = dx * dx + dy * dy;
+        if (d < 1400) {
+          ctx.beginPath();
+          ctx.strokeStyle = gba(103, 232, 249, );
+          ctx.lineWidth = 0.8;
+          ctx.moveTo(proj[i].sx, proj[i].sy); ctx.lineTo(proj[j].sx, proj[j].sy); ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      ctx.fillStyle = proj[i].z < 0 ? "#e879f9" : "rgba(103,232,249,0.4)";
+      ctx.arc(proj[i].sx, proj[i].sy, 1.8 * proj[i].s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw3D);
+  }
+  draw3D();
+
+  function speak(msg) { try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(msg); u.rate = 1.08; speechSynthesis.speak(u); } } catch (e) {} }
+  function updateClock() {
+    const d = new Date();
+    document.getElementById("clock").textContent = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    if (window.Android && Android.getDeviceStatus) {
+      const st = JSON.parse(Android.getDeviceStatus());
+      document.getElementById("bat").textContent = st.battery + (st.charging ? "% CHG" : "%");
+    }
+  }
+  setInterval(updateClock, 2000); updateClock();
+
+  async function pollTelemetry() {
+    try {
+      const r = await fetch(API + "/telemetry");
+      const t = await r.json();
+      document.getElementById("angelHud").textContent = t.angel ? "ON" : "OFF";
+      document.getElementById("daemonHud").textContent = t.daemon ? "ON" : "OFF";
+      latestPeers = t.peers || [];
+      document.getElementById("peerHud").textContent = latestPeers.length;
+      document.getElementById("peerCount").textContent = latestPeers.length + " Nodes";
+    } catch (e) {}
+  }
+  setInterval(pollTelemetry, 4000); pollTelemetry();
+
+  function toggleCC() { const cc = document.getElementById("cc"); cc.style.display = cc.style.display === "flex" ? "none" : "flex"; }
+  function toggleTorch() { if (!window.Android) return; const on = Android.toggleTorch(); const b = document.getElementById("torchBtn"); b.classList.toggle("active", on); b.lastElementChild.textContent = on ? "On" : "Off"; }
+  function setBright(v) { if (window.Android) Android.setBrightness(parseInt(v)); }
+  function setVol(v) { if (window.Android) Android.setVolume(parseInt(v)); }
+  function render(list) {
+    document.getElementById("grid").innerHTML = list.map(a => {
+      const ic = a.icon ? <img src=""> : a.name[0];
+      return <div class="app" onclick="launch('')"><div class="icon"></div><div class="label"></div></div>;
+    }).join("");
+  }
+  function filterApps() { const v = document.getElementById("q").value.toLowerCase(); render(allApps.filter(a => a.name.toLowerCase().includes(v))); }
+  function quickExec() { const v = document.getElementById("q").value.trim(); if (!v) return; document.getElementById("q").value = ""; filterApps(); runPreset(v); }
+  function startVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { openModal("term"); return; }
+    pulseCore(2.2);
+    const rec = new SR();
+    rec.onresult = e => { const txt = e.results[0][0].transcript; const m = allApps.find(a => a.name.toLowerCase().includes(txt.toLowerCase())); if (m) launch(m.pkg); else runPreset(txt); };
+    rec.start();
+  }
+  function launch(pkg) { if (window.Android) Android.launchApp(pkg); }
+  function openModal(id) { document.getElementById("cc").style.display = "none"; document.getElementById(id).style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+  async function toggleAudioViz() {
+    const btn = document.getElementById("vizBtn");
+    if (audioActive) { audioActive = false; btn.classList.remove("active"); btn.lastElementChild.textContent = "Off"; return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 64; src.connect(analyser);
+      audioData = new Uint8Array(analyser.frequencyBinCount); audioActive = true;
+      btn.classList.add("active"); btn.lastElementChild.textContent = "Live";
+    } catch (e) { pulseCore(2.4); }
+  }
+  setInterval(() => { if (audioActive && analyser && audioData) { analyser.getByteFrequencyData(audioData); boost = 1 + (audioData.reduce((a,b)=>a+b,0)/audioData.length/90); } }, 60);
+
+  function toggleSplitView() {
+    splitActive = !splitActive;
+    document.getElementById("cc").style.display = "none";
+    document.getElementById("splitTerminal").style.display = splitActive ? "flex" : "none";
+    const btn = document.getElementById("splitBtn"); btn.classList.toggle("active", splitActive); btn.lastElementChild.textContent = splitActive ? "On" : "Off";
+  }
+  async function runSplitCmd() {
+    const inp = document.getElementById("splitIn"); const cmd = inp.value; inp.value = "";
+    const out = document.getElementById("splitOut"); out.textContent += "$ " + cmd + "\n"; pulseCore(1.9);
+    try { const r = await fetch(API + "/exec?cmd=" + encodeURIComponent(cmd)); out.textContent += await r.text() + "\n"; } catch (e) {}
+    out.scrollTop = out.scrollHeight;
+  }
+
+  async function openMeshRadar() {
+    openModal("mesh");
+    const box = document.getElementById("meshList");
+    if (!latestPeers.length) { box.innerHTML = "<div style='opacity:0.75;padding:12px;'>No Laptop Node detected yet. Start <b>SAGA-CT-Laptop-Node.ps1</b> on your PC over the same Wi-Fi.</div>"; return; }
+    box.innerHTML = latestPeers.map(p => <div style="background:rgba(56,189,248,0.14);border:1px solid #38bdf8;padding:14px;border-radius:16px;margin-bottom:10px;"><b> ()</b><div style="font-size:12px;opacity:0.8;margin-top:4px;">LAN IP: :</div></div>).join("");
+  }
+  async function airdropClipboard() {
+    if (!latestPeers.length) { openMeshRadar(); return; }
+    const txt = (window.Android && Android.getClipboard) ? Android.getClipboard() : prompt("Text to beam to Laptop:");
+    if (!txt) return;
+    const p = latestPeers[0];
+    try { await fetch(http://:/clipboard, { method: "POST", body: txt }); speak("Clipboard beamed."); pulseCore(2.4); } catch (e) {}
+  }
+  function visionScan() { speak("Initializing optical sensor."); pulseCore(2.5); if (window.Android) Android.openCamera(); }
+
+  async function runPreset(cmd) { openModal("term"); document.getElementById("tcmd").value = cmd; await runCmd(); }
+  async function runCmd() {
+    const inp = document.getElementById("tcmd"); const cmd = inp.value; inp.value = "";
+    const out = document.getElementById("tout"); out.textContent += "$ " + cmd + "\n"; pulseCore(2.0);
+    try { const r = await fetch(API + "/exec?cmd=" + encodeURIComponent(cmd)); out.textContent += await r.text() + "\n"; } catch (e) { out.textContent += "[Ubuntu Core offline — APK running in native standalone mode]\n"; }
+    out.scrollTop = out.scrollHeight;
+  }
+  async function openExplorer(dir) {
+    openModal("explorer"); document.getElementById("expTitle").textContent = dir;
+    const box = document.getElementById("expList");
+    try {
+      const r = await fetch(API + "/files?dir=" + encodeURIComponent(dir)); const items = await r.json();
+      box.innerHTML = items.map(it => it.is_dir ? <div onclick="openExplorer('')" style="background:rgba(255,255,255,0.08);padding:12px;border-radius:12px;margin-bottom:8px;"><b>[DIR] </b></div> : <div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;"><span></span><button onclick="airdropFile('')" style="background:#e879f9;border:none;color:#000;font-weight:700;padding:6px 10px;border-radius:8px;">AirDrop</button></div>).join("");
+    } catch (e) { box.textContent = "Start Ubuntu Core to browse filesystem."; }
+  }
+  async function airdropFile(p) { const r = await fetch(API + "/airdrop/push?path=" + encodeURIComponent(p)); alert(await r.text()); }
+  async function openModules() {
+    openModal("mods"); const box = document.getElementById("mlist");
+    try {
+      const r = await fetch(API + "/modules"); const list = await r.json();
+      box.innerHTML = list.map(m => <div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;padding:12px;border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><div><b></b><div style="font-size:11px;opacity:0.7;"></div></div><button onclick="closeModal('mods');runPreset('')" style="background:#38bdf8;border:none;color:#000;font-weight:800;padding:8px 14px;border-radius:10px;">Run</button></div>).join("");
+    } catch (e) { box.textContent = "Start Ubuntu Core to run Linux modules."; }
+  }
+  async function refreshAngel() {
+    try { const r = await fetch(API + "/angel/status"); const d = await r.json(); document.getElementById("angelState").textContent = d.running ? "Active" : "Paused"; document.getElementById("alogs").textContent = d.logs || "Angel active."; } catch (e) { document.getElementById("alogs").textContent = "Ubuntu Core offline."; }
+  }
+  async function openAngel() { openModal("angel"); await refreshAngel(); }
+  async function toggleAngel() { await fetch(API + "/angel/toggle"); await refreshAngel(); }
+  async function refreshDaemon() {
+    try { const r = await fetch(API + "/daemon/status"); const d = await r.json(); document.getElementById("daemonState").textContent = d.running ? "Active" : "Paused"; document.getElementById("dlogs").textContent = d.logs || "Daemon active."; } catch (e) { document.getElementById("dlogs").textContent = "Ubuntu Core offline."; }
+  }
+  async function openDaemon() { openModal("daemon"); await refreshDaemon(); }
+  async function toggleDaemon() { await fetch(API + "/daemon/toggle"); await refreshDaemon(); }
+  async function triggerOTA() { document.getElementById("otaState").textContent = "..."; try { await fetch(API + "/ota"); document.getElementById("otaState").textContent = "Done"; setTimeout(() => location.reload(), 800); } catch (e) { document.getElementById("otaState").textContent = "Err"; } }
+
+  window.onload = () => { if (window.Android) { allApps = JSON.parse(Android.getApps()); render(allApps); } };
+</script>
+</body>
+</html>

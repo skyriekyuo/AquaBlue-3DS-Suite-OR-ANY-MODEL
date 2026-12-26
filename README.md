@@ -1,62 +1,26 @@
-﻿# AquaBlue-3DS-Suite-OR-ANY-MODEL
+![SAGA-CT Spatial OS Banner](assets/saga_ct_banner.svg)
 
-Open-source PowerShell automation, zero-data local console streaming, PC-speed SD/USB batch loading, and wireless OTA firmware updating maintained by **[skyriekyuo](https://github.com/skyriekyuo)**.
+# SAGA-CT Ubuntu-iOS Spatial OS (Universal Android + iOS HUD + Ubuntu Core)
 
-- **Live Website & QR Code Hub:** [https://skyriekyuo.github.io/AquaBlue-3DS-Suite-OR-ANY-MODEL/](https://skyriekyuo.github.io/AquaBlue-3DS-Suite-OR-ANY-MODEL/)
-- **Verified Release Bundles & SHA-256 Checksums:** [https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL/releases/latest](https://github.com/skyriekyuo/AquaBlue-3DS-Suite-OR-ANY-MODEL/releases/latest)
-- **Legal & DMCA Safe-Harbor Policy:** [DMCA_AND_LEGAL_NOTICE.md](DMCA_AND_LEGAL_NOTICE.md)
+A universal, self-contained mobile operating environment that transforms any **Android 8.0+ smartphone** into a **3D J.A.R.V.I.S. & iOS-styled spatial interface** backed by native Android hardware controls, **Wi-Fi AirDrop Mesh**, and a **dual-core Ubuntu Linux runtime (Angel & Daemon)**.
 
-## Verified Scripts Included in This Repository
-- **`.\Build-NativeExes.ps1`** — Verified PowerShell automation script
-- **`.\Console-Toolkit.ps1`** — Verified PowerShell automation script
-- **`.\Fast-BatchLoader.ps1`** — Verified PowerShell automation script
-- **`.\Native-GitHubEngine.ps1`** — Verified PowerShell automation script
-- **`.\New-RepoScript.ps1`** — Verified PowerShell automation script
-- **`.\Omni-Hub.ps1`** — Verified PowerShell automation script
-- **`.\Send-3dsFbiZeroData.ps1`** — Verified PowerShell automation script
-- **`.\Setup-Device.ps1`** — Verified PowerShell automation script
-- **`.\Sync-ConsoleSaves.ps1`** — Verified PowerShell automation script
-- **`.\Update-AllConsoles.ps1`** — Verified PowerShell automation script
-- **`.\ZeroData-Universal-Streamer.ps1`** — Verified PowerShell automation script
+- **Latest Direct APK Download:** [Download Ubuntu-iOS.apk (Latest Release)](https://github.com/skyriekyuo/SAGA-CT-Ubuntu-iOS/releases/latest)
+- **System Designator:** \SAGA-CT-CORE-VLAN10\
 
-## Step-by-Step Quick Start Guide
+---
 
-### 1. One-Line Windows Installation
-```powershell
-irm https://raw.githubusercontent.com/skyriekyuo/MultiConsole-PowerShell-Suite/master/bootstrap.ps1 | iex
-```
+## Best Phones to Run SAGA-CT Ubuntu-iOS
 
-### 2. Fast PC-Speed Batch Loading (`fastload` — ~30–100+ MB/s)
-1. Insert your console's microSD card or external USB drive into your Windows PC.
-2. Run `fastload` (or `fastload -Platform 3DS`, `Switch`, `Xbox`, `PlayStation`, `VitaPSP`, `RetroSD`, or `niche` for Dreamcast/Saturn/PS1 ODE/Flipper Zero).
-3. For Nintendo 3DS, `fastload` uses `custom-install` + **3DSBank** (bypassing the 300-title Home Menu cap)—run `custom-install-finalize` in the Homebrew Launcher afterward.
-
-### 3. Zero-Data Local Wi-Fi Streaming (`stream` & `fbi3ds` — `0 MB` Cellular Data)
-1. Turn on Windows **Mobile hotspot** (set **Network band** to **2.4 GHz** for 3DS) and connect your console (`192.168.137.x`).
-2. Open **FBI -> Remote Install -> Receive URLs** on 3DS (keep lid open), **DBI -> Install from HTTP** on Switch, or **VitaShell** on Vita.
-3. Run `fbi3ds` or `stream` in PowerShell to stream SHA-256 deduplicated files without Admin rights.
-
-### 4. Wireless OTA Firmware & Homebrew Updates (`update`)
-1. Open **ftpd** on 3DS (`5000`), **DBI FTP** on Switch (`6000`), or **VitaShell FTP** on Vita (`1337`).
-2. Run `update` in PowerShell to pull the latest official CFW release and install it without overwriting games or saves.
-
-### 5. Complete Global Command Reference
-| Command | Function |
-| :--- | :--- |
-| `omni` | Launch the Master Control Center menu. |
-| `fastload` | Batch-install games at full PC SD/USB speed (~30–100+ MB/s). |
-| `stream` / `fbi3ds` | Stream deduplicated files over local Wi-Fi with `0 MB` mobile data. |
-| `update` / `tune` | Wirelessly update CFW (`update`) or stage overclock/resolution profiles (`tune`). |
-| `console` / `ps5` / `devices` / `alldevices` / `niche` | Target specific modern, retro, VR, FPGA, or ODE hardware. |
-| `setup` / `saves` / `newscript` / `clean` | Stage CFW, back up saves, scaffold new scripts, or clean duplicates. |
-| `heal` / `status` / `ghnative` | Self-heal repos, inspect CI runs, and query GitHub natively. |
-| `both` / `banish` | Start or pause background GitHub sync guardians. |
-
-### Per-Console Key & BIOS Prerequisites for `fastload`
-| Console | Required Console Keys / BIOS | How to Obtain on Device |
+| Tier | Recommended Models | Why It Excels |
 | :--- | :--- | :--- |
-| **Nintendo 3DS / 2DS** | `boot9.bin` + `movable.sed` (or `essentials.exefs`) | Boot **GodMode9** (Hold Start+Power) -> Home -> Scripts -> GM9Megascript -> Dump Options -> **Dump boot9.bin & boot11.bin** + **Dump essentials.exefs**. |
-| **Nintendo Switch** | `prod.keys` (optional for XCI/NSZ conversion) | Boot **Hekate** -> Payloads -> **Lockpick_RCM** (saves to `SD:/switch/prod.keys`). Standard `.nsp` installs via DBI require no keys. |
-| **Xbox Series X\|S** | `ALL APPLICATION PACKAGES` (`S-1-15-2-1`) ACL | Applied automatically via `icacls` when running `fastload -Platform Xbox`. |
-| **PS5 / PS4 / Vita / PSP** | None required on PC | Uses `etaHEN`/`GoldHEN` (PS5/PS4) or `NoNpDrm`/`0syscall6` (Vita) directly. |
-| **PS1 / PS2 / Saturn / Dreamcast** | Console BIOS dumps (`scph*.bin`, `dc_boot.bin`, etc.) | Place your legally dumped BIOS files in `BIOS/` on your SD/USB drive. |
+| **Ultimate Flagship & Foldables** | **Samsung Galaxy S24 Ultra / S25 Ultra**, **Galaxy Z Fold 6 / 7** | 120Hz LTPO OLED makes the 3D J.A.R.V.I.S. sphere and Dichroic shaders ultra-fluid; large foldable displays maximize **iPadOS Split-View**. |
+| **Best Pure Android & AI Core** | **Google Pixel 9 Pro / 9 Pro XL / 10 Pro** | 16GB RAM + clean AOSP launcher permissions keep **Angel** and **Daemon** alive without aggressive OEM task killing. |
+| **High-RAM Linux Powerhouse** | **OnePlus 12 / OnePlus 13**, **Asus ROG Phone 8 / 9** | 16GB–24GB RAM and flagship Snapdragon GPUs handle heavy Ubuntu \pt\ packages and 120fps 3D rendering effortlessly. |
+| **Best Mid-Range / Value** | **Nothing Phone (2) / (3)**, **Google Pixel 8a / 9a**, **Motorola Edge+** | Near-stock Android OS with crisp OLED screens for the SAGA-CT dark/gunmetal aesthetic and zero launcher restrictions. |
+
+---
+
+## Step-by-Step Phone Installation Guide (No PC or Terminal Required)
+1. Open your phone's web browser and go to the [Latest Releases Page](https://github.com/skyriekyuo/SAGA-CT-Ubuntu-iOS/releases/latest).
+2. Tap **\Ubuntu-iOS.apk\** to download and install it.
+3. Open **Android Settings → Apps → Default apps → Home app** and select **Ubuntu iOS**.
